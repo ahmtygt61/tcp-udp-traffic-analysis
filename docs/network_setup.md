@@ -44,10 +44,10 @@ Receiver'da `iperf3 -s` çalıştırıldı. Sender'da TCP için
 
 | Protokol | Yapay kayıp ayarı | Süre | Gözlem |
 |---|---:|---:|---|
-| TCP | %0 | 20 sn | Gönderici hızı 27,0 Gbit/s, `Retr = 0` |
-| TCP | %10 | 20 sn | Gönderici 10,5 Mbit/s, alıcı 10,4 Mbit/s, `Retr = 1896` |
-| UDP | %0 | 10 sn | 1 Mbit/s hedef hız, alıcıda 0/864 kayıp ve 0,124 ms jitter |
-| UDP | %10 | 10 sn | Alıcıda 912 kbit/s, 77/864 (%8,9) kayıp ve 0,063 ms jitter |
+| TCP | %0 | 20 sn | Gönderici ve alıcı hızı 20,2 Gbit/s, `Retr = 0` |
+| TCP | %10 | 20 sn | Gönderici hızı 8,18 Mbit/s, alıcı hızı 7,29 Mbit/s, `Retr = 1403` |
+| UDP | %0 | 10 sn | Alıcı hızı 1,00 Mbit/s, 0/864 (%0) kayıp ve 0,112 ms jitter |
+| UDP | %10 | 10 sn | Alıcı hızı 905 kbit/s, 83/864 (%9,6) kayıp ve 0,198 ms jitter |
 
 İlk trafik kayıtları `tcp-test.pcap` ve `udp-test.pcap` olarak
 alındı ve tcpdump ile okunabildi. TCP kaydında SYN, SYN-ACK ve ACK
