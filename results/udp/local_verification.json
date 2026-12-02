@@ -1,0 +1,198 @@
+[
+  {
+    "test": "default_10MB_5Mbps",
+    "result": "PASS",
+    "sender": {
+      "sent_bytes": "10000000",
+      "duration_s": "15.998563037",
+      "send_rate_mbps": "5.000449",
+      "sent_packets": "10000",
+      "status": "complete"
+    },
+    "receiver": {
+      "received_bytes": "10000000",
+      "duration_s": "15.998542531",
+      "goodput_mbps": "5.000456",
+      "received_packets": "10000",
+      "lost_packets": "0",
+      "packet_loss_pct": "0.000000",
+      "status": "complete"
+    },
+    "sha256": "efc51ad416d842c9668adc75a88be2a99bb48de768a30889a6b8a46c2ed49a54"
+  },
+  {
+    "test": "rate_1Mbps",
+    "result": "PASS",
+    "sender": {
+      "sent_bytes": "100000",
+      "duration_s": "0.792170384",
+      "send_rate_mbps": "1.009884",
+      "sent_packets": "100",
+      "status": "complete"
+    },
+    "receiver": {
+      "received_bytes": "100000",
+      "duration_s": "0.792186380",
+      "goodput_mbps": "1.009863",
+      "received_packets": "100",
+      "lost_packets": "0",
+      "packet_loss_pct": "0.000000",
+      "status": "complete"
+    },
+    "sha256": "b5bfaf526ce7794eee6917ac7a2daa409372536ba563b323be83b6729c3b5d04"
+  },
+  {
+    "test": "rate_10Mbps",
+    "result": "PASS",
+    "sender": {
+      "sent_bytes": "100000",
+      "duration_s": "0.079432876",
+      "send_rate_mbps": "10.071397",
+      "sent_packets": "100",
+      "status": "complete"
+    },
+    "receiver": {
+      "received_bytes": "100000",
+      "duration_s": "0.079380665",
+      "goodput_mbps": "10.078021",
+      "received_packets": "100",
+      "lost_packets": "0",
+      "packet_loss_pct": "0.000000",
+      "status": "complete"
+    },
+    "sha256": "db61e9b5ca1d832976aa642946c90b381af0c5478802f2d50eee5c506b948fba"
+  },
+  {
+    "test": "partial_last_chunk",
+    "result": "PASS",
+    "sender": {
+      "sent_bytes": "2047",
+      "duration_s": "0.003296215",
+      "send_rate_mbps": "4.968123",
+      "sent_packets": "3",
+      "status": "complete"
+    },
+    "receiver": {
+      "received_bytes": "2047",
+      "duration_s": "0.003292746",
+      "goodput_mbps": "4.973357",
+      "received_packets": "3",
+      "lost_packets": "0",
+      "packet_loss_pct": "0.000000",
+      "status": "complete"
+    },
+    "sha256": "d5a8370bf03f4618e117f628d2181ef02ad27e6a8e8fc4c0bded9fcbfc6e9312"
+  },
+  {
+    "test": "single_packet",
+    "result": "PASS",
+    "sender": {
+      "sent_bytes": "123",
+      "duration_s": "0.000037388",
+      "send_rate_mbps": "26.318605",
+      "sent_packets": "1",
+      "status": "complete"
+    },
+    "receiver": {
+      "received_bytes": "123",
+      "duration_s": "0.000000000",
+      "goodput_mbps": "",
+      "received_packets": "1",
+      "lost_packets": "0",
+      "packet_loss_pct": "0.000000",
+      "status": "complete"
+    },
+    "sha256": "d520cb1231ffb03ff5373743db1aac5328dd73dc011b8f603e72cbd0c19c3720"
+  },
+  {
+    "test": "empty_file",
+    "result": "PASS",
+    "sender": {
+      "sent_bytes": "0",
+      "duration_s": "0.000000000",
+      "send_rate_mbps": "",
+      "sent_packets": "0",
+      "status": "complete"
+    },
+    "receiver": {
+      "received_bytes": "0",
+      "duration_s": "0.000000000",
+      "goodput_mbps": "",
+      "received_packets": "0",
+      "lost_packets": "0",
+      "packet_loss_pct": "",
+      "status": "complete"
+    },
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "test": "loss_reorder_duplicate_invalid_foreign",
+    "result": "PASS",
+    "receiver": {
+      "received_bytes": "2017",
+      "duration_s": "0.141345354",
+      "goodput_mbps": "0.114160",
+      "received_packets": "3",
+      "lost_packets": "1",
+      "packet_loss_pct": "25.000000",
+      "status": "incomplete"
+    },
+    "diagnostics": "duplicates=1 out_of_order=1 invalid=5 foreign=1"
+  },
+  {
+    "test": "tail_loss",
+    "result": "PASS",
+    "receiver": {
+      "received_bytes": "1000",
+      "duration_s": "0.000000000",
+      "goodput_mbps": "",
+      "received_packets": "1",
+      "lost_packets": "1",
+      "packet_loss_pct": "50.000000",
+      "status": "incomplete"
+    }
+  },
+  {
+    "test": "no_first_packet",
+    "result": "PASS",
+    "receiver": {
+      "received_bytes": "0",
+      "duration_s": "0.000000000",
+      "goodput_mbps": "",
+      "received_packets": "0",
+      "lost_packets": "1",
+      "packet_loss_pct": "100.000000",
+      "status": "no_data"
+    }
+  },
+  {
+    "test": "bounded_noise_timeout_False",
+    "result": "PASS",
+    "receiver": {
+      "received_bytes": "0",
+      "duration_s": "0.000000000",
+      "goodput_mbps": "",
+      "received_packets": "0",
+      "lost_packets": "2",
+      "packet_loss_pct": "100.000000",
+      "status": "no_data"
+    }
+  },
+  {
+    "test": "bounded_noise_timeout_True",
+    "result": "PASS",
+    "receiver": {
+      "received_bytes": "1000",
+      "duration_s": "0.000000000",
+      "goodput_mbps": "",
+      "received_packets": "1",
+      "lost_packets": "1",
+      "packet_loss_pct": "50.000000",
+      "status": "incomplete"
+    }
+  },
+  {
+    "test": "invalid_arguments_missing_input_existing_output_bind_error",
+    "result": "PASS"
+  }
+]
