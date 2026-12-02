@@ -65,3 +65,70 @@ da hedefe ulaştı ve %0 datagram kaybı raporladı. Bu ölçümlere göre dört
 hedef hız da hazırlanan Hyper-V test ortamı için uygundur.
 
 Ham çıktılar: [UDP hız testleri](../results/network_validation/udp_rate_checks.txt).
+
+## Hyper-V ve Ubuntu kurulumu
+
+1. Windows'ta Hyper-V'yi etkinleştirin. Hyper-V Yöneticisi'nde
+   `TCP-UDP-Sender` ve `TCP-UDP-Receiver` adlı iki VM oluşturun.
+   Ubuntu Server ISO'sunu seçin, iki VM'de de kurulumu tamamlayın.
+2. Her VM'de bir ağ bağdaştırıcısını `Default Switch`e bağlayın.
+   Bu bağlantıyı paket kurulumu için kullanın. Windows'tan SSH ile
+   bağlanacaksanız Ubuntu Server kurulumu sırasında OpenSSH Server'ı seçin
+   ve `ip -br -4 addr` ile Default Switch üzerinden alınan IP'yi bulun.
+3. Hyper-V Sanal Anahtar Yöneticisi'nde VM'ler arası test için bir
+   **Private** sanal anahtar oluşturabilirsiniz. Her iki VM'ye ikinci
+   bir ağ bağdaştırıcısı ekleyin ve ikisini de aynı test anahtarına bağlayın.
+4. `ip -br link` ve `ip -br -4 addr` ile test arayüzünü belirleyin.
+   Gerekirse Hyper-V ayarlarındaki bağdaştırıcı MAC adresini
+   `ip -br link` çıktısıyla eşleştirin.
+5. Her VM'de `/etc/netplan/` altındaki yapılandırmaya test arayüzünü
+   ekleyin. Mevcut Default Switch arayüzünün DHCP ayarını koruyun.
+   Aşağıdaki örnek Sender içindir. Receiver'da arayüz adını kendi
+   sisteminizdeki adla, adresi `192.168.56.11/24` ile değiştirin.
+
+   ```yaml
+   network:
+     version: 2
+     ethernets:
+       eth1:
+         dhcp4: false
+         addresses:
+           - 192.168.56.10/24
+   ```
+
+6. Hyper-V konsolunda `sudo netplan try` ile yapılandırmayı deneyin
+   ve bağlantı çalışıyorsa onaylayın. Test arayüzüne varsayılan ağ geçidi
+   eklemeyin. Sender'dan `ping -c 3 192.168.56.11` ile VM'ler arası
+   bağlantıyı doğrulayın.
+7. Her iki Ubuntu VM'de araçları kurun:
+
+   ```bash
+   sudo apt update
+   sudo apt install git iproute2 iputils-ping iperf3 tcpdump
+   ```
+
+## IP ve arayüzleri başka ortama uyarlama
+
+- Sender'ın test arayüzü `eth1` yerine başka bir adla görünüyorsa
+  `scripts/setup_network.sh` ve `scripts/configure_loss.sh` içindeki
+  `interface` değerini güncelleyin. `scripts/reset_network.sh`, kayıp
+  ayarı scriptini çağırdığı için aynı arayüzü kullanır.
+- Test IP'leri değişirse iki VM'ye aynı alt ağdan farklı adresler verin.
+  `scripts/setup_network.sh` içindeki `sender_ip` ve `receiver_ip`
+  değerlerini, ayrıca `ping` ve `iperf3` komutlarındaki hedef IP'yi güncelleyin.
+- SSH için Default Switch IP'sini, trafik testleri için VM'ler arası
+  test ağının IP'lerini kullanın.
+
+## Doğrulama çıktıları
+
+- [TCP 5000 ve UDP 5001 port testleri](../results/network_validation/port_checks.md)
+- [%0, %1, %5, %10 kayıp ayarları ve sıfırlama](../results/network_validation/loss_settings.txt)
+
+## Kaynaklar
+
+- [Microsoft Learn — Hyper-V üzerinde sanal makine oluşturma](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/create-a-virtual-machine-in-hyper-v)
+- [Microsoft Learn — Hyper-V sanal anahtar yapılandırması](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/create-a-virtual-switch-for-hyper-v-virtual-machines)
+- [Canonical — Ubuntu Server kurulumu](https://ubuntu.com/server/docs/installation/)
+- [Canonical — Ubuntu Server ağ yapılandırması](https://ubuntu.com/server/docs/configuring-networks/)
+- [ESnet — iperf3 kullanım kılavuzu](https://software.es.net/iperf/invoking.html)
+- Ubuntu üzerinde yerel kılavuzlar `man tc-netem`, `man tcpdump` ve `man ping`.
