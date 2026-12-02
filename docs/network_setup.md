@@ -56,3 +56,12 @@ paketleri görüldü.
 Bu ölçümler Hyper-V ortamının iperf3 ile ön doğrulamasına aittir.
 Projenin karşılaştırmalı deneyleri geliştirilen C uygulamalarıyla
 ayrıca yürütülür.
+
+## Planlanan gönderim hızlarının ön doğrulaması
+
+Yapay paket kaybı kapalıyken UDP 5001 üzerinden 1, 5, 10 ve 50 Mbit/s
+hedefleri 10'ar saniye boyunca iperf3 ile test edildi. Alıcı dört hızda
+da hedefe ulaştı ve %0 datagram kaybı raporladı. Bu ölçümlere göre dört
+hedef hız da hazırlanan Hyper-V test ortamı için uygundur.
+
+Ham çıktılar: [UDP hız testleri](../results/network_validation/udp_rate_checks.txt).
