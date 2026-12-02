@@ -1,0 +1,10 @@
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+08:42:28.275894 IP 192.168.56.10.58094 > 192.168.56.11.5201: Flags [S], seq 4187150261, win 64240, options [mss 1460,sackOK,TS val 2758858436 ecr 0,nop,wscale 7], length 0
+08:42:28.276343 IP 192.168.56.11.5201 > 192.168.56.10.58094: Flags [S.], seq 3394520888, ack 4187150262, win 65160, options [mss 1460,sackOK,TS val 3391760029 ecr 2758858436,nop,wscale 7], length 0
+08:42:28.276413 IP 192.168.56.10.58094 > 192.168.56.11.5201: Flags [.], ack 1, win 502, options [nop,nop,TS val 2758858437 ecr 3391760029], length 0
+08:42:28.276460 IP 192.168.56.10.58094 > 192.168.56.11.5201: Flags [P.], seq 1:38, ack 1, win 502, options [nop,nop,TS val 2758858437 ecr 3391760029], length 37
+08:42:28.276708 IP 192.168.56.11.5201 > 192.168.56.10.58094: Flags [.], ack 38, win 509, options [nop,nop,TS val 3391760030 ecr 2758858437], length 0
+5 packets captured
+207 packets received by filter
+93 packets dropped by kernel
