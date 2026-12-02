@@ -1,0 +1,5 @@
+Date: 2026-12-02
+Network: IPv4 loopback (127.0.0.1); no artificial loss configured by this test
+Linux 6.18.64 x86_64
+gcc (Debian 14.2.0-19) 14.2.0
+Python 3.12.16
