@@ -3,6 +3,7 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <netinet/in.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,11 +21,13 @@ typedef struct {
     int port;
     const char *output_path;
     const char *csv_path;
+    uint64_t expected_bytes;
+    int has_expected_bytes;
 } receiver_config_t;
 
 static void print_usage(const char *prog) {
     fprintf(stderr,
-            "Usage: %s [port] [output_file] [--csv <path>]\n"
+            "Usage: %s [port] [output_file] [--expected-bytes <count>] [--csv <path>]\n"
             "Defaults: port=%d output_file=%s\n",
             prog, DEFAULT_PORT, DEFAULT_OUTPUT_FILE);
 }
@@ -39,10 +42,24 @@ static int parse_port(const char *str) {
     return (int)val;
 }
 
+static int parse_expected_bytes(const char *str, uint64_t *out_bytes) {
+    char *end = NULL;
+    errno = 0;
+    unsigned long long val = strtoull(str, &end, 10);
+    if (errno != 0 || end == str || *end != '\0' || str[0] == '-' ||
+        val > (unsigned long long)UINT64_MAX) {
+        return -1;
+    }
+    *out_bytes = (uint64_t)val;
+    return 0;
+}
+
 static int parse_args(int argc, char **argv, receiver_config_t *cfg) {
     cfg->port = DEFAULT_PORT;
     cfg->output_path = DEFAULT_OUTPUT_FILE;
     cfg->csv_path = NULL;
+    cfg->expected_bytes = 0;
+    cfg->has_expected_bytes = 0;
 
     int pos = 0;
     for (int i = 1; i < argc; i++) {
@@ -56,6 +73,16 @@ static int parse_args(int argc, char **argv, receiver_config_t *cfg) {
                 return -1;
             }
             cfg->csv_path = argv[++i];
+            continue;
+        }
+        if (strcmp(argv[i], "--expected-bytes") == 0) {
+            if (i + 1 >= argc ||
+                parse_expected_bytes(argv[i + 1], &cfg->expected_bytes) != 0) {
+                fprintf(stderr, "Error: --expected-bytes requires a non-negative byte count.\n");
+                return -1;
+            }
+            cfg->has_expected_bytes = 1;
+            i++;
             continue;
         }
 
@@ -132,27 +159,41 @@ static int64_t timespec_diff_ns(const struct timespec *end, const struct timespe
            (int64_t)(end->tv_nsec - start->tv_nsec);
 }
 
-static void emit_csv(FILE *out, uint64_t received_bytes, double duration_s, double goodput_mbps,
-                     const char *status) {
-    fprintf(out,
-            "received_bytes,duration_s,goodput_mbps,received_packets,lost_packets,"
-            "packet_loss_pct,status\n");
-    fprintf(out, "%llu,%.6f,%.6f,,,,%s\n",
-            (unsigned long long)received_bytes, duration_s, goodput_mbps, status);
+static int emit_csv(FILE *out, uint64_t received_bytes, double duration_s, double goodput_mbps,
+                    const char *status) {
+    if (fprintf(out,
+                "received_bytes,duration_s,goodput_mbps,received_packets,lost_packets,"
+                "packet_loss_pct,status\n") < 0 ||
+        fprintf(out, "%llu,%.6f,%.6f,,,,%s\n",
+                (unsigned long long)received_bytes, duration_s, goodput_mbps, status) < 0) {
+        return -1;
+    }
+    return 0;
 }
 
 static int write_csv_results(const char *csv_path, uint64_t received_bytes, double duration_s,
                              double goodput_mbps, const char *status) {
-    emit_csv(stdout, received_bytes, duration_s, goodput_mbps, status);
+    if (emit_csv(stdout, received_bytes, duration_s, goodput_mbps, status) != 0 ||
+        fflush(stdout) != 0) {
+        fprintf(stderr, "Error: failed writing CSV results to stdout: %s\n", strerror(errno));
+        return -1;
+    }
     if (csv_path != NULL) {
         FILE *csv_fp = fopen(csv_path, "w");
         if (csv_fp == NULL) {
-            fprintf(stderr, "Warning: failed to open CSV output '%s': %s\n",
+            fprintf(stderr, "Error: failed to open CSV output '%s': %s\n",
                     csv_path, strerror(errno));
             return -1;
         }
-        emit_csv(csv_fp, received_bytes, duration_s, goodput_mbps, status);
-        fclose(csv_fp);
+        int write_failed = emit_csv(csv_fp, received_bytes, duration_s, goodput_mbps, status) != 0;
+        if (fclose(csv_fp) != 0) {
+            write_failed = 1;
+        }
+        if (write_failed) {
+            fprintf(stderr, "Error: failed writing CSV output '%s': %s\n",
+                    csv_path, strerror(errno));
+            return -1;
+        }
     }
     return 0;
 }
@@ -163,6 +204,8 @@ int main(int argc, char **argv) {
     if (parse_rc != 0) {
         return (parse_rc > 0) ? EXIT_SUCCESS : EXIT_FAILURE;
     }
+
+    signal(SIGPIPE, SIG_IGN);
 
     FILE *out_fp = fopen(cfg.output_path, "wb");
     if (out_fp == NULL) {
@@ -246,13 +289,26 @@ int main(int argc, char **argv) {
         received_bytes += (uint64_t)n;
     }
 
+    if (cfg.has_expected_bytes && received_bytes != cfg.expected_bytes) {
+        fprintf(stderr, "Error: expected %llu bytes but received %llu bytes.\n",
+                (unsigned long long)cfg.expected_bytes,
+                (unsigned long long)received_bytes);
+        transfer_ok = 0;
+    }
+
     if (fclose(out_fp) != 0) {
         fprintf(stderr, "Error: failed closing '%s': %s\n",
                 cfg.output_path, strerror(errno));
         transfer_ok = 0;
     }
-    close(client_sock);
-    close(listen_sock);
+    if (close(client_sock) != 0) {
+        fprintf(stderr, "Error: failed closing client connection: %s\n", strerror(errno));
+        transfer_ok = 0;
+    }
+    if (close(listen_sock) != 0) {
+        fprintf(stderr, "Error: failed closing listening socket: %s\n", strerror(errno));
+        transfer_ok = 0;
+    }
 
     double duration_s = 0.0;
     double goodput_mbps = 0.0;
@@ -271,6 +327,7 @@ int main(int argc, char **argv) {
         status = "FAILED";
     }
 
-    write_csv_results(cfg.csv_path, received_bytes, duration_s, goodput_mbps, status);
-    return (strcmp(status, "OK") == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
+    int csv_ok = write_csv_results(cfg.csv_path, received_bytes, duration_s, goodput_mbps,
+                                   status) == 0;
+    return (strcmp(status, "OK") == 0 && csv_ok) ? EXIT_SUCCESS : EXIT_FAILURE;
 }

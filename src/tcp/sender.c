@@ -197,25 +197,39 @@ static void pace_transfer(const struct timespec *t_start, uint64_t sent_bytes, d
     }
 }
 
-static void emit_csv(FILE *out, uint64_t sent_bytes, double duration_s, double rate_mbps,
-                     const char *status) {
-    fprintf(out, "sent_bytes,duration_s,send_rate_mbps,sent_packets,status\n");
-    fprintf(out, "%llu,%.6f,%.6f,,%s\n",
-            (unsigned long long)sent_bytes, duration_s, rate_mbps, status);
+static int emit_csv(FILE *out, uint64_t sent_bytes, double duration_s, double rate_mbps,
+                    const char *status) {
+    if (fprintf(out, "sent_bytes,duration_s,send_rate_mbps,sent_packets,status\n") < 0 ||
+        fprintf(out, "%llu,%.6f,%.6f,,%s\n",
+                (unsigned long long)sent_bytes, duration_s, rate_mbps, status) < 0) {
+        return -1;
+    }
+    return 0;
 }
 
 static int write_csv_results(const char *csv_path, uint64_t sent_bytes, double duration_s,
                              double rate_mbps, const char *status) {
-    emit_csv(stdout, sent_bytes, duration_s, rate_mbps, status);
+    if (emit_csv(stdout, sent_bytes, duration_s, rate_mbps, status) != 0 ||
+        fflush(stdout) != 0) {
+        fprintf(stderr, "Error: failed writing CSV results to stdout: %s\n", strerror(errno));
+        return -1;
+    }
     if (csv_path != NULL) {
         FILE *csv_fp = fopen(csv_path, "w");
         if (csv_fp == NULL) {
-            fprintf(stderr, "Warning: failed to open CSV output '%s': %s\n",
+            fprintf(stderr, "Error: failed to open CSV output '%s': %s\n",
                     csv_path, strerror(errno));
             return -1;
         }
-        emit_csv(csv_fp, sent_bytes, duration_s, rate_mbps, status);
-        fclose(csv_fp);
+        int write_failed = emit_csv(csv_fp, sent_bytes, duration_s, rate_mbps, status) != 0;
+        if (fclose(csv_fp) != 0) {
+            write_failed = 1;
+        }
+        if (write_failed) {
+            fprintf(stderr, "Error: failed writing CSV output '%s': %s\n",
+                    csv_path, strerror(errno));
+            return -1;
+        }
     }
     return 0;
 }
@@ -308,12 +322,20 @@ int main(int argc, char **argv) {
                 break;
             }
         }
-    } else if (errno != ENOTCONN) {
-        fprintf(stderr, "Warning: shutdown(SHUT_WR) failed: %s\n", strerror(errno));
+    } else {
+        fprintf(stderr, "Error: shutdown(SHUT_WR) failed: %s\n", strerror(errno));
+        transfer_ok = 0;
     }
 
-    close(sock);
-    fclose(fp);
+    if (close(sock) != 0) {
+        fprintf(stderr, "Error: failed closing connection: %s\n", strerror(errno));
+        transfer_ok = 0;
+    }
+    if (fclose(fp) != 0) {
+        fprintf(stderr, "Error: failed closing input file '%s': %s\n",
+                cfg.file_path, strerror(errno));
+        transfer_ok = 0;
+    }
 
     double duration_s = 0.0;
     double send_rate_mbps = 0.0;
@@ -328,8 +350,11 @@ int main(int argc, char **argv) {
     const char *status = "OK";
     if (!transfer_ok) {
         status = (sent_bytes > 0) ? "INCOMPLETE" : "FAILED";
+    } else if (sent_bytes == 0) {
+        status = "FAILED";
     }
 
-    write_csv_results(cfg.csv_path, sent_bytes, duration_s, send_rate_mbps, status);
-    return transfer_ok ? EXIT_SUCCESS : EXIT_FAILURE;
+    int csv_ok = write_csv_results(cfg.csv_path, sent_bytes, duration_s, send_rate_mbps,
+                                   status) == 0;
+    return (transfer_ok && sent_bytes > 0 && csv_ok) ? EXIT_SUCCESS : EXIT_FAILURE;
 }

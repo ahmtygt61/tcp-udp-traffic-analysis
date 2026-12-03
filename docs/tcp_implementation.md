@@ -32,7 +32,7 @@ dd if=/dev/urandom of=test_data/payload.bin bs=1000 count=10000
 
 **Receiver:**
 ```bash
-./tcp_receiver 5000 received_tcp.bin
+./tcp_receiver 5000 received_tcp.bin --expected-bytes 10000000
 ```
 
 **Sender:**
@@ -45,8 +45,9 @@ dd if=/dev/urandom of=test_data/payload.bin bs=1000 count=10000
 - **Sender:** `./tcp_sender [ip] [port] [file_path] [target_mbps] [--csv <path>]`
   - Varsayılanlar: `ip=127.0.0.1`, `port=5000`, `file_path=test_data/payload.bin`, `target_mbps=5.00`
   - `target_mbps` değeri hedef gönderim hızını **Mbps** ($10^6\text{ bit/sn}$) cinsinden belirtir.
-- **Receiver:** `./tcp_receiver [port] [output_file] [--csv <path>]`
+- **Receiver:** `./tcp_receiver [port] [output_file] [--expected-bytes <count>] [--csv <path>]`
   - Varsayılanlar: `port=5000`, `output_file=received_tcp.bin`
+  - `--expected-bytes <count>` verilirse Receiver, bağlantı sonunda alınan byte sayısını bu değerle karşılaştırır; uyuşmazlık transferi başarısız sayar. Parametre verilmezse byte sayısı doğrulaması yapılmaz.
 
 ### Dosya Bütünlüğü Doğrulaması (Localhost Testi)
 
@@ -88,13 +89,13 @@ Bilgi ve hata mesajları `stderr` kanalına, ölçüm CSV çıktısı ise yalnı
 
 **Yöntem 1 — Standart çıktı yönlendirmesi (`>`):**
 ```bash
-./tcp_receiver 5000 received_tcp.bin > receiver_result.csv
+./tcp_receiver 5000 received_tcp.bin --expected-bytes 10000000 > receiver_result.csv
 ./tcp_sender 127.0.0.1 5000 test_data/payload.bin 5 > sender_result.csv
 ```
 
 **Yöntem 2 — `--csv` parametresi ile:**
 ```bash
-./tcp_receiver 5000 received_tcp.bin --csv receiver_result.csv
+./tcp_receiver 5000 received_tcp.bin --expected-bytes 10000000 --csv receiver_result.csv
 ./tcp_sender 127.0.0.1 5000 test_data/payload.bin 5 --csv sender_result.csv
 ```
 
@@ -118,6 +119,7 @@ received_bytes,duration_s,goodput_mbps,received_packets,lost_packets,packet_loss
 - `OK`: Transfer hatasız tamamlandı.
 - `INCOMPLETE`: Kısmi veri aktarıldı ancak bağlantı/okuma/yazma hatası nedeniyle transfer yarım kaldı.
 - `FAILED`: Bağlantı kurulamadı, dosya açılamadı veya hiç veri aktarılamadan transfer başarısız oldu.
+- CSV çıktısının stdout'a veya `--csv` dosyasına yazılamaması ve bağlantı kapatma hataları da süreç çıkış kodunu başarısız yapar.
 
 ## 7. Kullanılan Harici Kaynaklar ve Araçlar
 
