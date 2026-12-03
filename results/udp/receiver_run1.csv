@@ -1,0 +1,2 @@
+received_bytes,duration_s,goodput_mbps,received_packets,lost_packets,packet_loss_pct,status
+10000000,15.998320573,5.000525,10000,0,0.000000,complete
