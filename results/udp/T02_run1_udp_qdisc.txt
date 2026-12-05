@@ -1,0 +1,6 @@
+qdisc netem 10: root refcnt 65 limit 1000 loss 1%
+ Sent 10657344 bytes 9960 pkt (dropped 100, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: root refcnt 65 limit 1000 loss 1%
+ Sent 21010694 bytes 19859 pkt (dropped 202, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
