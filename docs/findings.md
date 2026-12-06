@@ -123,11 +123,30 @@ Bu deney serisinin en dikkat çekici bulgularından biri, **bu düşük gecikmel
 
 ### 3.4 Protokol Ek Yükü (Protocol Overhead) Karşılaştırması
 
-> **Bağımlılık durumu (Issue #5):** TCP ve UDP protokol ek yüklerinin PCAPNG kayıtlarından hesaplanması (transport header boyutları, TCP el sıkışma/ACK/retransmission paketleri, UDP 4 bayt Sequence Number uygulama ek yükü) Issue `#5` kapsamında ayrı olarak yürütülmektedir (`docs/overhead_analysis.md` ve `results/comparison/overhead.csv`).
->
-> Issue `#7` görev tanımı gereği bu doküman ve ilk 4 grafik Issue `#5` beklenmeden tamamlanmıştır. `results/comparison/overhead.csv` dosyası `develop` dalına eklendiğinde:
-> - İlgili overhead özet tablosu bu bölüme işlenecek,
-> - `graphs/protocol_overhead_comparison.png` grafiği aynı görsel standartla üretilip eklenecektir.
+Protokol ek yükü karşılaştırması, Issue `#5` kapsamında 42 adet Receiver PCAPNG kaydından çıkarılan [overhead.csv](../results/comparison/overhead.csv) ve [overhead_analysis.md](overhead_analysis.md) verileri esas alınarak hazırlanmıştır. Karşılaştırmada yalnızca **Receiver tarafındaki gerçek yakalama ölçümlerini** yansıtan iki temel metrik kullanılmıştır:
+
+- **`l4_l7_overhead_pct_rx`:** Transport başlığı (TCP başlığı + seçenekler veya 8 bayt UDP başlığı) ile UDP'deki 4 bayt uygulama seviyesi Sequence Number alanının, alıcıya ulaşan faydalı uygulama verisine oranı (%).
+- **`total_wire_overhead_pct_rx`:** IPv4 (20 bayt) ve Ethernet II (14 bayt) başlıkları dahil toplam yakalanan hat (wire) ek yükünün alıcıya ulaşan faydalı uygulama verisine oranı (%).
+
+![TCP ve UDP Protokol Ek Yükü Karşılaştırması](../graphs/protocol_overhead_comparison.png)
+
+#### Receiver Gerçek Ölçümlerine Göre Protokol Ek Yükü Tablosu (n = 3 Tekrar Ortalaması)
+
+| Test ID | Koşul | TCP Yakalanan Çerçeve | TCP L4+L7 Ek Yük (bayt) | TCP `l4_l7_overhead_pct_rx` | TCP Wire Ek Yük (bayt) | TCP `total_wire_overhead_pct_rx` | UDP Yakalanan Çerçeve | UDP L4+L7 Ek Yük (bayt) | UDP `l4_l7_overhead_pct_rx` | UDP Wire Ek Yük (bayt) | UDP `total_wire_overhead_pct_rx` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **T01** | %0, 5 Mbps | 19,394.0 | 620,624 | **%6.21** | 1,280,020 | **%12.80** | 10,000.0 | 120,000 | **%1.20** | 460,000 | **%4.60** |
+| **T02** | %1, 5 Mbps | 17,565.7 | 563,607 | **%5.64** | 1,160,839 | **%11.61** | 9,901.3 | 118,816 | **%1.20** | 455,461 | **%4.60** |
+| **T03** | %5, 5 Mbps | 14,455.7 | 469,233 | **%4.69** | 960,726 | **%9.61** | 9,515.7 | 114,188 | **%1.20** | 437,721 | **%4.60** |
+| **T04** | %10, 5 Mbps | 7,958.7 | 264,635 | **%2.65** | 535,229 | **%5.35** | 9,012.7 | 108,152 | **%1.20** | 414,583 | **%4.60** |
+| **T05** | %0, 1 Mbps | 20,006.0 | 640,208 | **%6.40** | 1,320,412 | **%13.20** | 10,000.0 | 120,000 | **%1.20** | 460,000 | **%4.60** |
+| **T06** | %0, 10 Mbps | 18,024.0 | 576,784 | **%5.77** | 1,189,600 | **%11.90** | 10,000.0 | 120,000 | **%1.20** | 460,000 | **%4.60** |
+| **T07** | %0, 50 Mbps | 15,573.0 | 498,352 | **%4.98** | 1,027,834 | **%10.28** | 10,000.0 | 120,000 | **%1.20** | 460,000 | **%4.60** |
+
+> **Ölçüm kapsamı notu:** Yukarıdaki tablo ve grafik yalnızca **Receiver arayüzünde doğrudan yakalanan gerçek ölçümleri** sunar; tahmini değerler (GRO-düzeltmeli veya gönderici-tarafı düşen paket dahil efektif maliyet tahminleri) gerçek ölçümlerle karıştırılmamıştır.
+
+- **Kayıpsız koşullarda TCP ve UDP farkı (`T01`, `T05`–`T07`):** UDP her tam datagramda sabit `8` bayt transport başlığı (`%0.80`) + `4` bayt uygulama Sequence Number (`%0.40`) olmak üzere **`%1.20` L4+L7** ve IPv4/Ethernet dahil **`%4.60` wire** ek yükü üretir; bu oran gönderim hızından bağımsız olarak tüm koşullarda sabittir. TCP ise `32` baytlık başlıkları (20 bayt temel + 12 bayt Timestamps seçeneği) ve alıcıdan dönen saf ACK çerçeveleri nedeniyle kayıpsız koşullarda **`%4.98`–`%6.40` L4+L7** ve **`%10.28`–`%13.20` wire** ek yükü oluşturmuştur (L4+L7 düzeyinde UDP'nin yaklaşık `4.2×`–`5.3×` katı).
+- **Artan hızın TCP ek yüküne etkisi (`T05` → `T07`):** Hedef hız `1 Mbps`'den `50 Mbps`'e çıktıkça TCP'de segment birleştirme ve kümülatif ACK davranışı yakalanan çerçeve sayısını `20,006`'dan `15,573`'e indirmiş; buna bağlı olarak TCP'nin gerçek Receiver L4+L7 ek yükü `%6.40`'tan `%4.98`'e, wire ek yükü ise `%13.20`'den `%10.28`'e gerilemiştir.
+- **Kayıplı koşullarda Receiver ölçümünün yorumlanması (`T02`–`T04`):** Kayıp oranı `%0`'dan `%10`'a çıktıkça TCP'de Receiver PCAPNG üzerinden ölçülen `l4_l7_overhead_pct_rx` değerinin `%6.21`'den `%2.65`'e, `total_wire_overhead_pct_rx` değerinin ise `%12.80`'den `%5.35`'e düşmesi, TCP'nin kayıpta daha az yük ürettiği anlamına gelmez. [overhead_analysis.md](overhead_analysis.md) analizinde gösterildiği üzere bu düşüş iki yakalama-tarafı etkiden kaynaklanır: (1) Sender çıkışında `tc/netem` ile düşürülen paketler Receiver yakalamasına ulaşmaz, (2) kayıp sonrası ardışık gelen TCP segmentleri Receiver sanal ağ kartında Generic Receive Offload (GRO) ile daha az sayıda büyük çerçevede birleştirilir. Benzer şekilde UDP'de de alıcıya ulaşan datagram başına ek yük `%1.20` / `%4.60` sabit kalmakla birlikte yolda düşen datagramlar alıcı yakalamasında yer almaz. Bu nedenle gönderici-tarafı toplam hat maliyeti değerlendirmeleri için [overhead_analysis.md](overhead_analysis.md) Bölüm 6'daki ayrı analize başvurulmalıdır.
 
 ---
 
@@ -155,11 +174,11 @@ Elde edilen veriler, *"UDP her zaman daha hızlıdır"* veya *"TCP her koşulda 
 
 ### Kullanılan Araçlar
 - **Veri birleştirme ve doğrulama:** Python 3.14 standart kütüphanesi (`csv`, `json`, `statistics`) — 84 ham CSV dosyasının birleştirilmesi, goodput/kayıp formüllerinin çapraz doğrulanması ve `results/comparison/summary.csv` üretimi.
-- **Grafik üretimi:** PowerShell ve `.NET System.Drawing` GDI+ API — `graphs/` altındaki 4 adet 300 DPI PNG grafiğin (`transfer_duration_comparison.png`, `loss_vs_received_data.png`, `loss_vs_goodput.png`, `target_rate_vs_goodput.png`) üretimi.
+- **Grafik üretimi:** PowerShell ve `.NET System.Drawing` GDI+ API — `graphs/` altındaki 5 adet 300 DPI PNG grafiğin (`transfer_duration_comparison.png`, `loss_vs_received_data.png`, `loss_vs_goodput.png`, `target_rate_vs_goodput.png`, `protocol_overhead_comparison.png`) üretimi.
 - **Deney verileri ve yakalama araçları:** Proje C11 TCP/UDP uygulamaları (`src/tcp/`, `src/udp/`), Linux `tc/netem`, `dumpcap` (bkz. [test_methodology.md](test_methodology.md)).
 - **Yapay zeka desteği:** Veri doğrulama scripti, grafik tasarım kodları ve bulgular dokümantasyonunun yapılandırılmasında Google Antigravity (AI kodlama asistanı) desteğinden yararlanılmış; tüm sayısal değerler, tablolar ve grafikler gerçek deney CSV kayıtlarıyla birebir doğrulanmıştır.
 
 ### Kaynaklar
 - RFC 9293 — *Transmission Control Protocol (TCP)*, https://www.rfc-editor.org/rfc/rfc9293
 - RFC 768 — *User Datagram Protocol (UDP)*, https://www.rfc-editor.org/rfc/rfc768
-- Proje dokümantasyonu: [README.md](../README.md), [docs/test_methodology.md](test_methodology.md), [docs/network_setup.md](network_setup.md), [docs/tcp_implementation.md](tcp_implementation.md), [docs/udp_implementation.md](udp_implementation.md)
+- Proje dokümantasyonu: [README.md](../README.md), [docs/test_methodology.md](test_methodology.md), [docs/network_setup.md](network_setup.md), [docs/tcp_implementation.md](tcp_implementation.md), [docs/udp_implementation.md](udp_implementation.md), [docs/overhead_analysis.md](overhead_analysis.md), [results/comparison/overhead.csv](../results/comparison/overhead.csv)
