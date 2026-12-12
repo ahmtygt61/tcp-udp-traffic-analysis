@@ -1,0 +1,2 @@
+sent_bytes,duration_s,send_rate_mbps,sent_packets,status
+10000000,1.599936,50.002014,,OK

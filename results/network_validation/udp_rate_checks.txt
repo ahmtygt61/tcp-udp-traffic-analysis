@@ -1,0 +1,84 @@
+
+--- UDP hedefi: 1 Mbit/s ---
+Connecting to host 192.168.56.11, port 5001
+[  5] local 192.168.56.10 port 39521 connected to 192.168.56.11 port 5001
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec   123 KBytes  1.01 Mbits/sec  87  
+[  5]   1.00-2.00   sec   122 KBytes   996 Kbits/sec  86  
+[  5]   2.00-3.00   sec   122 KBytes   996 Kbits/sec  86  
+[  5]   3.00-4.00   sec   123 KBytes  1.01 Mbits/sec  87  
+[  5]   4.00-5.00   sec   122 KBytes   996 Kbits/sec  86  
+[  5]   5.00-6.00   sec   122 KBytes   996 Kbits/sec  86  
+[  5]   6.00-7.00   sec   123 KBytes  1.01 Mbits/sec  87  
+[  5]   7.00-8.00   sec   122 KBytes   996 Kbits/sec  86  
+[  5]   8.00-9.00   sec   122 KBytes   996 Kbits/sec  86  
+[  5]   9.00-10.00  sec   123 KBytes  1.01 Mbits/sec  87  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-10.00  sec  1.19 MBytes  1.00 Mbits/sec  0.000 ms  0/864 (0%)  sender
+[  5]   0.00-10.00  sec  1.19 MBytes  1.00 Mbits/sec  0.141 ms  0/864 (0%)  receiver
+
+iperf Done.
+
+--- UDP hedefi: 5 Mbit/s ---
+Connecting to host 192.168.56.11, port 5001
+[  5] local 192.168.56.10 port 59423 connected to 192.168.56.11 port 5001
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec   611 KBytes  5.00 Mbits/sec  432  
+[  5]   1.00-2.00   sec   609 KBytes  4.99 Mbits/sec  431  
+[  5]   2.00-3.00   sec   611 KBytes  5.00 Mbits/sec  432  
+[  5]   3.00-4.00   sec   611 KBytes  5.00 Mbits/sec  432  
+[  5]   4.00-5.00   sec   609 KBytes  4.99 Mbits/sec  431  
+[  5]   5.00-6.00   sec   611 KBytes  5.00 Mbits/sec  432  
+[  5]   6.00-7.00   sec   609 KBytes  4.99 Mbits/sec  431  
+[  5]   7.00-8.00   sec   611 KBytes  5.00 Mbits/sec  432  
+[  5]   8.00-9.00   sec   611 KBytes  5.00 Mbits/sec  432  
+[  5]   9.00-10.00  sec   609 KBytes  4.99 Mbits/sec  431  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-10.00  sec  5.96 MBytes  5.00 Mbits/sec  0.000 ms  0/4316 (0%)  sender
+[  5]   0.00-10.00  sec  5.96 MBytes  5.00 Mbits/sec  0.027 ms  0/4316 (0%)  receiver
+
+iperf Done.
+
+--- UDP hedefi: 10 Mbit/s ---
+Connecting to host 192.168.56.11, port 5001
+[  5] local 192.168.56.10 port 40281 connected to 192.168.56.11 port 5001
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec  1.19 MBytes  10.0 Mbits/sec  863  
+[  5]   1.00-2.00   sec  1.19 MBytes  10.0 Mbits/sec  863  
+[  5]   2.00-3.00   sec  1.19 MBytes  10.0 Mbits/sec  864  
+[  5]   3.00-4.00   sec  1.19 MBytes  10.0 Mbits/sec  863  
+[  5]   4.00-5.00   sec  1.19 MBytes  10.0 Mbits/sec  863  
+[  5]   5.00-6.00   sec  1.19 MBytes  10.0 Mbits/sec  863  
+[  5]   6.00-7.00   sec  1.19 MBytes  10.0 Mbits/sec  864  
+[  5]   7.00-8.00   sec  1.19 MBytes  10.0 Mbits/sec  863  
+[  5]   8.00-9.00   sec  1.19 MBytes  10.0 Mbits/sec  863  
+[  5]   9.00-10.00  sec  1.19 MBytes  9.99 Mbits/sec  863  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-10.00  sec  11.9 MBytes  10.0 Mbits/sec  0.000 ms  0/8632 (0%)  sender
+[  5]   0.00-10.00  sec  11.9 MBytes  10.0 Mbits/sec  0.060 ms  0/8632 (0%)  receiver
+
+iperf Done.
+
+--- UDP hedefi: 50 Mbit/s ---
+Connecting to host 192.168.56.11, port 5001
+[  5] local 192.168.56.10 port 41126 connected to 192.168.56.11 port 5001
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec  5.96 MBytes  50.0 Mbits/sec  4313  
+[  5]   1.00-2.00   sec  5.96 MBytes  50.0 Mbits/sec  4316  
+[  5]   2.00-3.00   sec  5.96 MBytes  50.0 Mbits/sec  4317  
+[  5]   3.00-4.00   sec  5.96 MBytes  50.0 Mbits/sec  4316  
+[  5]   4.00-5.00   sec  5.96 MBytes  50.0 Mbits/sec  4316  
+[  5]   5.00-6.00   sec  5.96 MBytes  50.0 Mbits/sec  4316  
+[  5]   6.00-7.00   sec  5.96 MBytes  50.0 Mbits/sec  4317  
+[  5]   7.00-8.00   sec  5.96 MBytes  50.0 Mbits/sec  4316  
+[  5]   8.00-9.00   sec  5.96 MBytes  50.0 Mbits/sec  4316  
+[  5]   9.00-10.00  sec  5.96 MBytes  50.0 Mbits/sec  4317  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-10.00  sec  59.6 MBytes  50.0 Mbits/sec  0.000 ms  0/43160 (0%)  sender
+[  5]   0.00-10.00  sec  59.6 MBytes  50.0 Mbits/sec  0.005 ms  0/43160 (0%)  receiver
+
+iperf Done.

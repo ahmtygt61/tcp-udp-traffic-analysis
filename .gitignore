@@ -1,0 +1,21 @@
+
+# Compiled executables
+/tcp_sender
+/tcp_receiver
+/udp_sender
+/udp_receiver
+
+# Object files
+*.o
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Temporary received files
+/received_tcp.bin
+/received_udp.bin
+
+# Editor temporary files
+*.swp
+*~
