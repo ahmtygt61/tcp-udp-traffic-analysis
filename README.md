@@ -2,45 +2,36 @@
 
 ## Computer Networks — Project 13
 
-Bu proje, TCP ve UDP protokollerinin farklı ağ koşulları altındaki davranışlarını gerçek ağ deneyleri üzerinden karşılaştırmak amacıyla geliştirilmiştir.
+This project compares the behavior of TCP and UDP under different network conditions using real network experiments. The C11/POSIX socket applications transmit the same binary file, allowing transfer duration, packet loss, goodput, protocol overhead and packet traffic to be compared.
 
-C11 ve POSIX Socket API kullanılarak geliştirilen TCP ve UDP uygulamalarıyla aynı binary dosya aktarılmış; aktarım süreleri, paket kayıpları, goodput, protokol ek yükleri ve ağ trafiği karşılaştırmalı olarak incelenmiştir.
+## 1. Project Features
 
-## 1. Projenin Özellikleri
+- TCP and UDP sender and receiver applications
+- Target-rate pacing
+- UDP sequence numbers for packet loss detection
+- CSV measurement output
+- Artificial packet loss with tc/netem
+- Wireshark packet analysis and protocol overhead comparison
+- 42 network experiments, 84 raw CSV files and 42 PCAPNG captures
+- 15 annotated Wireshark screenshots and five comparison graphs
 
-- TCP Sender ve Receiver uygulamaları
-- UDP Sender ve Receiver uygulamaları
-- Hedef gönderim hızına göre pacing mekanizması
-- UDP Sequence Number ile paket kaybı tespiti
-- CSV formatında ölçüm çıktıları
-- tc/netem ile yapay paket kaybı
-- Wireshark ile TCP ve UDP trafik analizi
-- Protocol overhead karşılaştırması
-- 42 gerçek ağ deneyi
-- 84 ham CSV ölçüm dosyası
-- 42 PCAPNG trafik kaydı
-- 15 Wireshark ekran görüntüsü
-- 5 karşılaştırma grafiği
+## 2. Technologies
 
-## 2. Kullanılan Teknolojiler
-
-| Teknoloji | Kullanım amacı |
+| Technology | Purpose |
 |---|---|
-| C11 | Ağ uygulamalarının geliştirilmesi |
-| GCC | Kaynak kodların derlenmesi |
-| POSIX Socket API | TCP ve UDP iletişimi |
-| Linux / Ubuntu | Geliştirme ve test ortamı |
-| Hyper-V | Sanal ağ ortamı |
-| Makefile | Ortak derleme işlemleri |
-| Wireshark / tshark / dumpcap | Trafik yakalama ve analiz |
-| tc/netem | Yapay paket kaybı |
-| Python | Test otomasyonu ve veri analizi |
-| PowerShell / .NET | Grafik üretimi |
-| Git / GitHub | Versiyon kontrolü ve ekip yönetimi |
+| C11 | Network application development |
+| GCC | Compilation |
+| POSIX Socket API | TCP and UDP communication |
+| Linux / Ubuntu | Development and testing |
+| Hyper-V | Virtual network environment |
+| Makefile | Shared build process |
+| Wireshark / tshark / dumpcap | Traffic capture and analysis |
+| tc/netem | Artificial packet loss |
+| Python | Automated testing and data analysis |
+| PowerShell / .NET | Graph generation |
+| Git / GitHub | Version control and team coordination |
 
-## 3. Sistem Mimarisi
-
-Proje, Sender ve Receiver olmak üzere iki temel bileşenden oluşmaktadır.
+## 3. System Architecture
 
 ```text
 Sender VM                              Receiver VM
@@ -52,40 +43,38 @@ Sender VM                              Receiver VM
   Packet Loss                         Wireshark
 ```
 
-Gerçek ağ deneyleri, Hyper-V üzerinde çalışan iki Ubuntu Server 24.04 sanal makinesi arasında gerçekleştirilmiştir. Yapay paket kaybı Sender makinesinin çıkış arayüzüne uygulanmış, trafik kayıtları Receiver makinesinde alınmıştır.
+The experiments were conducted between two Ubuntu Server 24.04 VMs running on Hyper-V. Artificial packet loss was applied only to the sender's outgoing test interface; traffic was captured at the receiver. TCP provides a reliable connection-oriented byte stream. The UDP application has no acknowledgment or automatic retransmission mechanism.
 
-TCP güvenilir ve bağlantı yönelimli veri aktarımı sağlar. UDP uygulamasında otomatik yeniden gönderim veya ACK mekanizması bulunmaz.
+## 4. Common Technical Standards
 
-## 4. Ortak Teknik Standartlar
-
-| Parametre | Değer |
+| Parameter | Value |
 |---|---|
-| TCP portu | 5000 |
-| UDP portu | 5001 |
-| Ortak test verisi | 10.000.000 byte |
-| Uygulama veri parçası | 1000 byte |
-| UDP Sequence Number | 4 byte |
-| Sequence Number başlangıcı | 0 |
-| Tam UDP payload boyutu | 1004 byte |
-| Ortak testte UDP paket sayısı | 10000 |
-| Temel hedef gönderim hızı | 5 Mbps |
-| Zaman ölçümü | CLOCK_MONOTONIC |
-| Ölçüm çıktı formatı | CSV |
+| TCP port | 5000 |
+| UDP port | 5001 |
+| Common test data | 10,000,000 bytes |
+| Application chunk | 1,000 bytes |
+| UDP sequence number | 4 bytes |
+| Initial sequence number | 0 |
+| Full UDP payload | 1,004 bytes |
+| UDP packets in common test | 10,000 |
+| Baseline target rate | 5 Mbps |
+| Timing | CLOCK_MONOTONIC |
+| Measurement output | CSV |
 
-TCP uygulamasındaki 1000 byte veri parçaları, TCP segment boyutunu ifade etmez.
+A 1,000-byte application chunk does not represent a TCP segment size.
 
-### UDP Datagram Yapısı
+### UDP Datagram Payload
 
 ```text
 +------------------+----------------------+
 | Sequence Number  | Application Data     |
-| 4 byte           | 1000 byte            |
+| 4 bytes          | 1000 bytes           |
 +------------------+----------------------+
 ```
 
-Sequence Number alanı `uint32_t` veri tipiyle ve network byte order formatında gönderilir. Bu alan faydalı uygulama verisine dahil edilmez.
+The sequence number uses `uint32_t` in network byte order. It is excluded from useful application data.
 
-## 5. Proje Klasör Yapısı
+## 5. Repository Structure
 
 ```text
 tcp-udp-traffic-analysis/
@@ -110,73 +99,47 @@ tcp-udp-traffic-analysis/
 └── .gitignore
 ```
 
-## 6. Kurulum
+## 6. Installation
 
-Ubuntu veya Debian tabanlı Linux sistemlerinde gerekli araçlar:
+On Ubuntu or Debian-based Linux:
 
 ```bash
 sudo apt update
 sudo apt install build-essential git python3 wireshark tshark iproute2 iperf3
 ```
 
-Repository'nin indirilmesi:
+Clone the repository:
 
 ```bash
 git clone -b develop https://github.com/ahmtygt61/tcp-udp-traffic-analysis.git
 cd tcp-udp-traffic-analysis
 ```
 
-Windows kullanıcıları projeyi WSL üzerinde çalıştırabilir. Performans testlerinde veri dosyalarının Linux dosya sistemi üzerinde tutulması önerilir.
+Windows users can run the project under WSL. Keep data files on the Linux filesystem for performance tests.
 
-## 7. Derleme
-
-Tüm uygulamaları derlemek:
+## 7. Build
 
 ```bash
-make
+make       # Build all applications
+make tcp   # Build TCP applications
+make udp   # Build UDP applications
+make clean # Remove build outputs
 ```
 
-Yalnızca TCP uygulamalarını derlemek:
+Executables: `tcp_sender`, `tcp_receiver`, `udp_sender`, `udp_receiver`.
 
-```bash
-make tcp
-```
+The applications are compiled with C11 and `-O2 -Wall -Wextra -Wpedantic -Werror`.
 
-Yalnızca UDP uygulamalarını derlemek:
+## 8. Common Test Data
 
-```bash
-make udp
-```
-
-Derleme çıktılarını temizlemek:
-
-```bash
-make clean
-```
-
-Oluşturulan uygulamalar:
-
-- `tcp_sender`
-- `tcp_receiver`
-- `udp_sender`
-- `udp_receiver`
-
-Uygulamalar C11 standardında `-O2 -Wall -Wextra -Wpedantic -Werror` seçenekleriyle derlenmektedir.
-
-## 8. Ortak Test Verisi
-
-Karşılaştırmalı deneylerde kullanılan `test_data/payload.bin` dosyası repository içerisinde bulunmaktadır. Aynı deneyleri tekrarlamak için bu dosya değiştirilmeden kullanılmalıdır.
+The repository includes `test_data/payload.bin`, the original file used in the comparative experiments. Do not regenerate or overwrite it when reproducing those experiments.
 
 ```bash
 wc -c test_data/payload.bin
 sha256sum test_data/payload.bin
 ```
 
-Dosya boyutu:
-
-```text
-10000000 byte
-```
+Expected size: 10,000,000 bytes.
 
 SHA-256:
 
@@ -184,16 +147,16 @@ SHA-256:
 55720ea9a5fdd469cedbe29f0ccd66a585a20a9c3baa2d3133157d0c9e423876
 ```
 
-Localhost testleri için Linux dosya sistemi üzerinde bir çalışma dizini hazırlamak önerilir:
+Prepare a Linux filesystem working directory for localhost tests:
 
 ```bash
 mkdir -p /tmp/tcpudp-demo
 cp test_data/payload.bin /tmp/tcpudp-demo/payload.bin
 ```
 
-## 9. Uygulamaların Çalıştırılması
+## 9. Running the Applications
 
-Sender ve Receiver ayrı terminallerde çalıştırılır. Her iki terminal de repository kök dizininde olmalıdır. Önce Receiver, ardından Sender başlatılır.
+Run the sender and receiver in separate terminals in the repository root. Start the receiver first.
 
 ### 9.1 TCP Receiver
 
@@ -219,70 +182,59 @@ UDP_FIRST_TIMEOUT_S=120 ./udp_receiver 5001 /tmp/tcpudp-demo/received_udp.bin 10
 ./udp_sender 127.0.0.1 5001 /tmp/tcpudp-demo/payload.bin 5
 ```
 
-Sender komutlarındaki son parametre hedef gönderim hızını Mbps cinsinden belirtir. UDP Receiver komutundaki son parametre beklenen datagram sayısıdır.
+The last sender argument specifies target rate in Mbps. The last UDP receiver argument specifies the expected datagram count. The UDP receiver does not overwrite existing output files; choose a new output filename for each repeat. For transfers between separate machines, replace `127.0.0.1` with the receiver's test-network IP address.
 
-UDP Receiver mevcut çıktı dosyasının üzerine yazmaz. Tekrarlanan deneylerde farklı bir çıktı dosyası adı kullanılmalıdır.
+### 9.5 File Integrity Verification
 
-İki farklı makine arasında aktarım yapılırken `127.0.0.1` yerine Receiver makinesinin test ağı IP adresi kullanılmalıdır.
-
-### 9.5 Dosya Bütünlüğü Kontrolü
-
-Kayıpsız aktarım tamamlandıktan sonra:
+After a lossless transfer:
 
 ```bash
 cmp test_data/payload.bin /tmp/tcpudp-demo/received_tcp.bin && echo "TCP PASS"
 cmp test_data/payload.bin /tmp/tcpudp-demo/received_udp.bin && echo "UDP PASS"
-```
-
-```bash
 sha256sum test_data/payload.bin /tmp/tcpudp-demo/received_tcp.bin /tmp/tcpudp-demo/received_udp.bin
 ```
 
-## 10. Deney Senaryoları
+## 10. Experimental Scenarios
 
-| Test ID | Yapılandırılan paket kaybı | Hedef hız |
+| Test ID | Configured packet loss | Target rate |
 |---|---:|---:|
-| T01 | %0 | 5 Mbps |
-| T02 | %1 | 5 Mbps |
-| T03 | %5 | 5 Mbps |
-| T04 | %10 | 5 Mbps |
-| T05 | %0 | 1 Mbps |
-| T06 | %0 | 10 Mbps |
-| T07 | %0 | 50 Mbps |
+| T01 | 0% | 5 Mbps |
+| T02 | 1% | 5 Mbps |
+| T03 | 5% | 5 Mbps |
+| T04 | 10% | 5 Mbps |
+| T05 | 0% | 1 Mbps |
+| T06 | 0% | 10 Mbps |
+| T07 | 0% | 50 Mbps |
 
-Her senaryo TCP ve UDP için üç kez tekrarlanmıştır.
+Each scenario was repeated three times for both protocols: 7 × 2 × 3 = 42 runs.
 
-Toplam deney sayısı: 7 × 2 × 3 = 42.
+See [Network Setup](docs/network_setup.md) and [Test Methodology](docs/test_methodology.md) for the network configuration and experiment reproduction steps.
 
-Ağ ortamının kurulması, yapay paket kaybının uygulanması ve deneylerin tekrarlanması için [Ağ Kurulumu](docs/network_setup.md) ve [Test Metodolojisi](docs/test_methodology.md) dokümanları kullanılabilir.
-
-## 11. Ölçüm Yöntemleri
+## 11. Measurement Methods
 
 ### Goodput
 
 ```text
-Goodput (Mbps) = (Alınan faydalı byte × 8)
-                 / (Alım süresi × 1.000.000)
+Goodput (Mbps) = (Useful received bytes × 8)
+                 / (Receive duration × 1,000,000)
 ```
 
-TCP/UDP başlıkları ve UDP Sequence Number alanı faydalı veri hesabına dahil edilmez.
+Protocol headers and the UDP sequence number are excluded from useful data.
 
-### UDP Paket Kaybı
+### UDP Packet Loss
 
 ```text
-Kayıp (%) = (Gönderilen paket - Benzersiz alınan paket)
-            / Gönderilen paket × 100
+Loss (%) = (Packets sent - Unique packets received)
+           / Packets sent × 100
 ```
 
-UDP Receiver kayıp hesabını beklenen paket sayısına göre yapar. Nihai deney analizinde gerçek Sender paket sayısı kullanılarak sonuçlar doğrulanmıştır.
+The UDP receiver uses the expected packet count; the final analysis checks the actual sender count. TCP retransmission counts and UDP application-level loss are different metrics.
 
-TCP retransmission sayısı ile UDP uygulama verisi kaybı aynı ölçüm değildir.
+### Timing
 
-### Süre Ölçümü
+Both send and receive durations use `CLOCK_MONOTONIC`. TCP connection establishment and UDP timeout waiting are excluded from transfer duration.
 
-Gönderim ve alım süreleri `CLOCK_MONOTONIC` ile ölçülür. TCP bağlantı kurulumu ve UDP timeout bekleme süreleri veri aktarım süresine dahil edilmez.
-
-## 12. CSV Çıktıları
+## 12. CSV Output
 
 Sender:
 
@@ -296,101 +248,89 @@ Receiver:
 received_bytes,duration_s,goodput_mbps,received_packets,lost_packets,packet_loss_pct,status
 ```
 
-TCP uygulamasında UDP'ye özgü paket sayısı ve kayıp sütunları boş bırakılır.
-
-CSV çıktıları standart çıktı yönlendirmesiyle kaydedilebilir:
+TCP leaves UDP-specific packet-count and loss fields empty. Measurements can be redirected to CSV files:
 
 ```bash
 ./tcp_sender 127.0.0.1 5000 /tmp/tcpudp-demo/payload.bin 5 > /tmp/tcp_sender.csv
 ```
 
-TCP uygulamaları ayrıca `--csv` parametresini destekler.
+TCP also supports `--csv`. TCP status values: `OK`, `INCOMPLETE`, `FAILED`. UDP status values across sender and receiver: `complete`, `incomplete`, `no_data`, `error`. Successful sender status alone does not prove complete delivery.
 
-TCP durum değerleri: `OK`, `INCOMPLETE`, `FAILED`.
+## 13. Main Findings
 
-UDP durum değerleri: `complete`, `incomplete`, `no_data`, `error`.
+The following values are arithmetic means of three repetitions at a 5 Mbps target rate.
 
-Sender'ın başarılı sonucu tek başına dosyanın alıcıya eksiksiz teslim edildiğini kanıtlamaz.
-
-## 13. Temel Deney Bulguları
-
-Aşağıdaki değerler 5 Mbps hedef hızındaki üç tekrarın ortalamasıdır.
-
-| Paket kaybı | TCP Goodput (Mbps) | UDP Goodput (Mbps) | UDP gerçek kayıp |
+| Configured loss | TCP goodput (Mbps) | UDP goodput (Mbps) | Actual UDP loss |
 |---|---:|---:|---:|
-| %0 | 5,0009 | 5,0000 | %0 |
-| %1 | 5,0004 | 4,9511 | %0,987 |
-| %5 | 4,9985 | 4,7584 | %4,843 |
-| %10 | 4,6548 | 4,5071 | %9,873 |
+| 0% | 5.0009 | 5.0000 | 0% |
+| 1% | 5.0004 | 4.9511 | 0.987% |
+| 5% | 4.9985 | 4.7584 | 4.843% |
+| 10% | 4.6548 | 4.5071 | 9.873% |
 
-- TCP bütün ortak deneylerde beklenen 10.000.000 byte veri miktarını teslim etmiştir.
-- UDP'de yapay paket kaybı arttıkça alınan faydalı veri miktarı azalmıştır.
-- Kayıpsız koşullarda her iki protokolün goodput değerleri hedef gönderim hızına yakın gerçekleşmiştir.
-- TCP, %10 kayıp koşulunda daha değişken aktarım süreleri göstermiştir.
-- UDP'nin başlık ve kontrol trafiği yükü Receiver kayıtlarında TCP'den daha düşük ölçülmüştür.
+- TCP delivered the expected 10,000,000 bytes in every common experiment.
+- Useful UDP data decreased as artificial packet loss increased.
+- In lossless conditions, both protocols achieved goodput close to the target rate.
+- TCP transfer duration varied more at 10% loss.
+- UDP had lower header and control overhead in receiver captures.
 
-Sonuçlar kullanılan düşük gecikmeli sanal ağ ortamına özgüdür. Herhangi bir protokolün bütün ağ koşullarında üstün olduğu sonucuna varılmamıştır.
+The results apply to the low-latency virtual test network. Neither protocol is assumed to be superior under all network conditions.
 
-## 14. Grafikler
+## 14. Graphs
 
-- [Transfer Süresi Karşılaştırması](graphs/transfer_duration_comparison.png)
-- [Paket Kaybı ve Alınan Faydalı Veri](graphs/loss_vs_received_data.png)
-- [Paket Kaybı ve Goodput](graphs/loss_vs_goodput.png)
-- [Hedef Hız ve Goodput](graphs/target_rate_vs_goodput.png)
-- [Protocol Overhead Karşılaştırması](graphs/protocol_overhead_comparison.png)
+- [Transfer Duration Comparison](graphs/transfer_duration_comparison.png)
+- [Packet Loss and Useful Received Data](graphs/loss_vs_received_data.png)
+- [Packet Loss and Goodput](graphs/loss_vs_goodput.png)
+- [Target Rate and Goodput](graphs/target_rate_vs_goodput.png)
+- [Protocol Overhead Comparison](graphs/protocol_overhead_comparison.png)
 
 ![Protocol Overhead Comparison](graphs/protocol_overhead_comparison.png)
 
-## 15. Genel Testler
-
-UDP otomatik testleri:
+## 15. Integration Tests
 
 ```bash
 python3 tests/test_udp.py
 ```
 
-12 test grubunun tamamı başarılı şekilde doğrulanmıştır.
+All 12 UDP automated test groups passed. Final integration tests were conducted on 12 December 2026 using a clean repository copy.
 
-Final entegrasyon testleri 12 Aralık 2026 tarihinde temiz repository kopyasında gerçekleştirilmiştir.
-
-| Test | Sonuç |
+| Test | Result |
 |---|---|
-| Makefile derleme komutları | PASS |
-| Derleyici uyarısı kontrolü | PASS |
-| Ortak test verisi boyutu ve SHA-256 | PASS |
-| UDP otomatik testleri | 12/12 PASS |
-| TCP normal aktarım | PASS |
-| UDP normal aktarım — Linux dosya sistemi | PASS |
-| TCP dosya bütünlüğü | PASS |
-| UDP dosya bütünlüğü | PASS |
-| TCP eksik veri tespiti | PASS |
+| Makefile build commands | PASS |
+| Compiler warning check | PASS |
+| Common payload size and SHA-256 | PASS |
+| UDP automated tests | 12/12 PASS |
+| TCP normal transfer | PASS |
+| UDP normal transfer — Linux filesystem | PASS |
+| TCP file integrity | PASS |
+| UDP file integrity | PASS |
+| TCP incomplete data detection | PASS |
 
-TCP eksik veri testinde 10.000 byte bekleyen Receiver'a 5.000 byte gönderilmiş ve Receiver doğru şekilde `INCOMPLETE` sonucu üretmiştir.
+The TCP receiver expected 10,000 bytes, received 5,000 bytes and correctly reported `INCOMPLETE`.
 
-### WSL Ortam Notu
+### WSL Environment Note
 
-Windows dosya sistemi (`/mnt/c`) üzerinde gerçekleştirilen ilk UDP final testinde %14,77 paket kaybı gözlemlenmiştir. Veri dosyaları Linux dosya sistemine (`/tmp`) taşındığında tekrarlanan test %0 paket kaybıyla tamamlanmış ve SHA-256 doğrulaması başarılı olmuştur.
+The first UDP final test using the Windows filesystem (`/mnt/c`) showed 14.77% packet loss. A repeat after moving the data files to the Linux filesystem (`/tmp`) completed with zero packet loss and a matching SHA-256 hash. File I/O performance is a possible factor, but the exact cause was not independently established.
 
-Dosya sistemi performansı olası bir etken olmakla birlikte paket kaybının kesin nedeni bağımsız olarak doğrulanmamıştır.
+## 16. Measurement Limitations
 
-## 16. Ölçüm Sınırlamaları
+- Both VMs ran on the same physical computer.
+- Artificial packet loss was applied only to sender egress.
+- Traffic was captured at the receiver; packets dropped at the sender are absent.
+- GRO can affect the observed TCP frame and header counts.
+- Overhead graphs use actual receiver-capture measurements. Estimated sender costs are treated separately.
+- Each condition was repeated three times.
 
-- Gerçek ağ deneyleri aynı fiziksel bilgisayardaki iki sanal makine arasında gerçekleştirilmiştir.
-- Yapay paket kaybı yalnızca Sender çıkış yönüne uygulanmıştır.
-- Trafik kayıtları Receiver tarafında alınmıştır. Sender tarafında düşürülen paketler bu kayıtlarda görünmez.
-- GRO mekanizması yakalanan TCP çerçevelerinin sayısını ve başlık ölçümlerini etkileyebilir.
-- Overhead grafiklerinde Receiver kayıtlarına dayalı ölçümler kullanılmıştır. Gönderici tarafındaki tahmini maliyetler ayrı değerlendirilmiştir.
-- Deneyler her koşul için üç tekrarla sınırlıdır.
+## 17. Team Members and Responsibilities
 
-## 17. Ekip Üyeleri ve Görev Dağılımı
-
-| Ekip üyesi | Sorumluluk |
+| Team member | Responsibility |
 |---|---|
-| Ahmet Yiğit | Takım liderliği, proje altyapısı, teknik standartlar, Makefile, entegrasyon ve final teslimat |
-| Hasan | TCP Sender ve Receiver |
-| Elif | UDP Sender ve Receiver |
-| Burak | Ağ ortamı ve ortak deneyler |
-| Ahmet Öztürk | TCP trafik analizi ve protocol overhead |
-| Utku | UDP trafik analizi, deney tabloları ve grafikler |
+| Ahmet Yiğit | Team leadership, project infrastructure, standards, Makefile, integration and final delivery |
+| Hasan Demir | TCP sender and receiver |
+| Elif Yırtıcı | UDP sender and receiver |
+| Burak Özyurt | Network environment and common experiments |
+| Ahmet Öztürk | TCP traffic and protocol overhead analysis |
+| Utku Çal | UDP traffic analysis, comparison tables and graphs |
 
-Görev dağılımı, geliştirme süreci ve kod incelemeleri GitHub Issues, commit geçmişi ve Pull Request'ler üzerinden takip edilmiştir.
+Task allocation, development progress and code reviews were tracked through GitHub Issues, commits and Pull Requests.
+
+See [Individual Contributions](docs/contributions.md) for individual responsibilities.
